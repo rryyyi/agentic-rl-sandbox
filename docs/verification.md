@@ -8,7 +8,7 @@ This record describes actual local execution, not a prediction of CI results.
 - Python 3.11.15: `.venv/Scripts/python.exe -m pytest -q` → **38 passed in 1.32s**. Exact editable import hook verified in the original non-ASCII Windows checkout.
 - Python 3.12.12: isolated virtual environment with a built package; full suite → **38 passed in 1.43s**.
 - `python -m ruff check .` → **All checks passed!**
-- `python -m ruff format --check .` → **21 files already formatted**.
+- `python -m ruff format --check .` → **22 files already formatted**.
 - `python -m pip wheel . --no-deps --no-build-isolation -w dist` → exit 0; wheel built.
 - Editable installation, installed console entry point and module entry point exercised successfully.
 
@@ -48,6 +48,6 @@ Implementation decisions: the requested empty directory is the delivery workspac
 
 Docker CLI was present, but its Linux engine was not running. `docker version` could not connect to the engine; no local container build/run success is claimed. The repository supplies a non-root Dockerfile and a CI job that builds and smoke-tests it.
 
-GitHub CI is separate from local verification. Its dynamic badge and Actions page report the actual remote result after publication. Python 3.13 is configured in CI, not locally executed in this record.
+Remote validation completed after publication: [GitHub Actions run 47501856132](https://github.com/rryyyi/agentic-rl-sandbox/actions/runs/47501856132) passed all three jobs: `test (3.11)`, `test (3.13)` and `docker`. The Python jobs run lint, format checks, 38 tests, figure generation and CLI sampling/export; the Docker job built and ran the image. Python 3.13 was executed remotely, not locally. Initial published source commit: `f64880315867332a660209ab40fe717c469fad12`. Remote README and benchmark PNG were also fetched successfully.
 
 The default benchmark is a behavioral simulator and best-of-N selection experiment. Connecting a real LLM, implementing a Judge and integrating an online RL trainer require explicit endpoints or framework bridges; default execution needs none of them.
