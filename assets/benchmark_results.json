@@ -1,0 +1,56 @@
+{
+  "config": {
+    "tasks": 160,
+    "seed": 42,
+    "group_size": 6,
+    "concurrency": 16,
+    "baseline_memory": 2,
+    "enhanced_memory": 12,
+    "noise": 0.22,
+    "temperature": 0.9,
+    "environment": {
+      "max_steps": 18,
+      "timeout_probability": 0.12,
+      "obstacle_probability": 0.2
+    }
+  },
+  "metrics": [
+    {
+      "name": "Baseline",
+      "task_success_rate": 0.55625,
+      "mean_reward": 0.402625,
+      "average_steps": 7.68125,
+      "candidates": 160,
+      "total_steps": 1229,
+      "group_size": 1
+    },
+    {
+      "name": "Memory-Enhanced",
+      "task_success_rate": 0.61875,
+      "mean_reward": 0.4885,
+      "average_steps": 6.5125,
+      "candidates": 160,
+      "total_steps": 1042,
+      "group_size": 1
+    },
+    {
+      "name": "Group-Rollout+Verifier",
+      "task_success_rate": 0.99375,
+      "mean_reward": 0.8403750000000001,
+      "average_steps": 7.66875,
+      "candidates": 960,
+      "total_steps": 6253,
+      "group_size": 6
+    }
+  ],
+  "exports": {
+    "sft": 543,
+    "dpo": 160,
+    "grpo": 960
+  },
+  "failure_counts_all_candidates": {
+    "Suboptimal Plan": 328,
+    "Tool Timeout": 39,
+    "Schema Violation": 182
+  }
+}

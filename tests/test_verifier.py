@@ -59,6 +59,45 @@ async def test_failure_attribution(termination, cause) -> None:
     assert (await CompositeVerifier().evaluate(trajectory)).failure_cause == cause
 
 
+async def test_recovered_timeout_is_not_primary_failure() -> None:
+    from agentic_rl_sandbox.env import TaskEnvironment
+    from agentic_rl_sandbox.schemas import Trajectory
+
+    env = TaskEnvironment(EnvironmentConfig(timeout_probability=1, obstacle_probability=0), 8)
+    records = [
+        env.step({"kind": "inspect"}),
+        env.step({"kind": "plan", "order": env.order}),
+        env.step({"kind": "tool", "tool": env.order[0]}),
+    ]
+    env.config = EnvironmentConfig(timeout_probability=0, obstacle_probability=0)
+    records.append(env.step({"kind": "tool", "tool": env.order[0]}))
+    records.append(env.step({"kind": "submit", "answer": 0}))
+    trajectory = Trajectory(
+        task_id="task-8",
+        group_id="group-8",
+        sample_id=0,
+        task_seed=8,
+        policy_seed=8,
+        steps=records,
+        expected_answer=env.expected_answer,
+        required_order=env.order,
+        max_steps=18,
+        termination="incorrect_submission",
+        policy_name="fixture",
+    )
+    assert (await CompositeVerifier().evaluate(trajectory)).failure_cause == "Suboptimal Plan"
+
+
+async def test_actual_step_budget_is_attributed() -> None:
+    engine = AsyncRolloutEngine(
+        lambda seed: HeuristicPolicy(PolicyConfig(memory_window=0), seed),
+        EnvironmentConfig(max_steps=3, timeout_probability=0, obstacle_probability=0),
+    )
+    trajectory = (await engine.run([1]))[0]
+    assert len(trajectory.steps) == 3
+    assert (await CompositeVerifier().evaluate(trajectory)).failure_cause == "Loop Exceeded"
+
+
 async def test_judge_timeout_falls_back_to_rules() -> None:
     class SlowJudge:
         async def score(self, trajectory):

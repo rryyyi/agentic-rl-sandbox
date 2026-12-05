@@ -27,6 +27,16 @@ def test_memory_is_bounded_and_per_instance() -> None:
     assert empty.entries == []
 
 
+def test_memory_does_not_share_nested_messages() -> None:
+    a, b = Memory(2), Memory(2)
+    entry = {"observation": {"order": ["fetch"]}}
+    a.add(entry)
+    b.add(entry)
+    a.entries[0]["observation"]["order"].append("parse")
+    assert b.entries[0]["observation"]["order"] == ["fetch"]
+    assert entry["observation"]["order"] == ["fetch"]
+
+
 async def test_heuristic_requires_observed_information() -> None:
     obs = Observation(task_id="t", step=0, message="start")
     action = await HeuristicPolicy(PolicyConfig(), 1).act(obs, Memory(8), Persona())

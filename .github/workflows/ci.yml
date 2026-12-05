@@ -1,0 +1,39 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    strategy:
+      matrix:
+        python-version: ["3.11", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+          cache: pip
+      - run: python -m pip install -e '.[dev,visuals]'
+      - run: ruff check .
+      - run: ruff format --check .
+      - run: pytest -v
+      - run: python scripts/generate_visuals.py --tasks 24
+      - run: agentic-rl-sandbox benchmark --tasks 12 --group-size 4 --output outputs/ci
+      - uses: actions/upload-artifact@v4
+        with:
+          name: benchmark-python-${{ matrix.python-version }}
+          path: |
+            outputs/ci/
+            assets/*.png
+  docker:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t agentic-rl-sandbox .
+      - run: docker run --rm agentic-rl-sandbox benchmark --tasks 8 --output /results

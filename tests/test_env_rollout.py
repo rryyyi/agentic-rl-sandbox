@@ -83,6 +83,21 @@ async def test_policy_error_isolated_and_cancellation_propagates() -> None:
         await AsyncRolloutEngine(lambda seed: CancelledPolicy(PolicyConfig(), seed)).run([1])
 
 
+async def test_policy_factory_error_is_isolated() -> None:
+    from agentic_rl_sandbox.policies import HeuristicPolicy, PolicyConfig
+    from agentic_rl_sandbox.rollout import AsyncRolloutEngine
+
+    def factory(seed: int) -> HeuristicPolicy:
+        if seed == 2_000_006:
+            raise ValueError("factory unavailable for one sample")
+        return HeuristicPolicy(PolicyConfig(), seed)
+
+    result = await AsyncRolloutEngine(factory).run([1, 2])
+    assert len(result) == 2
+    assert result[0].termination == "policy_error"
+    assert result[1].success
+
+
 async def test_concurrency_and_decision_timeout() -> None:
     import asyncio
 

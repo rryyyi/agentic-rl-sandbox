@@ -60,8 +60,22 @@ class AsyncRolloutEngine:
         observation = env.reset()
         roles = [Persona("planner"), Persona("executor")] if self.multi_agent else [Persona()]
         # Each agent owns both a policy instance and a memory, while observing team messages.
-        policies = [self.policy_factory(policy_seed * 2 + i) for i in range(len(roles))]
-        memories = [Memory(policy.config.memory_window) for policy in policies]
+        try:
+            policies = [self.policy_factory(policy_seed * 2 + i) for i in range(len(roles))]
+            memories = [Memory(policy.config.memory_window) for policy in policies]
+        except Exception:
+            return Trajectory(
+                task_id=f"task-{task_seed}",
+                group_id=f"group-{task_seed}",
+                sample_id=sample_id,
+                task_seed=task_seed,
+                policy_seed=policy_seed,
+                expected_answer=env.expected_answer,
+                required_order=env.order,
+                max_steps=self.env_config.max_steps,
+                termination="policy_error",
+                policy_name="unavailable",
+            )
         records = []
         termination = "max_steps"
         while not observation.done:

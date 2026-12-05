@@ -69,18 +69,33 @@ def export_training(
             }
         )
         if sample.evaluation.success and sample.evaluation.reward >= sft_threshold:
-            rows["sft"].append(
-                {
-                    **base,
-                    "messages": [
-                        *task_prompt(trajectory),
-                        {
-                            "role": "assistant",
-                            "content": completion(trajectory),
-                        },
-                    ],
-                }
-            )
+            messages: list[dict[str, Any]] = list(task_prompt(trajectory))
+            for step in trajectory.steps:
+                call_id = f"call_{step.index}"
+                messages.append(
+                    {
+                        "role": "assistant",
+                        "content": "",
+                        "tool_calls": [
+                            {
+                                "id": call_id,
+                                "type": "function",
+                                "function": {
+                                    "name": "sandbox_action",
+                                    "arguments": json.dumps(step.action),
+                                },
+                            }
+                        ],
+                    }
+                )
+                messages.append(
+                    {
+                        "role": "tool",
+                        "tool_call_id": call_id,
+                        "content": step.observation.model_dump_json(),
+                    }
+                )
+            rows["sft"].append({**base, "messages": messages})
         groups[(trajectory.task_id, trajectory.group_id)].append(sample)
     for candidates in groups.values():
         chosen = max(candidates, key=lambda item: item.evaluation.reward)

@@ -21,10 +21,12 @@ agentic-rl-sandbox = "agentic_rl_sandbox.cli:main"
 
 [tool.hatch.build.targets.wheel]
 packages = ["src/agentic_rl_sandbox"]
+dev-mode-exact = true
 
 [tool.pytest.ini_options]
 pythonpath = ["src"]
 asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
 
 [tool.ruff]

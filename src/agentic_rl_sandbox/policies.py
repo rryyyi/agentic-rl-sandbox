@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import random
 from abc import ABC, abstractmethod
+from copy import deepcopy
 from dataclasses import dataclass, field
 from typing import Any, Literal
 
@@ -44,7 +45,7 @@ class Memory:
     def add(self, entry: dict[str, Any]) -> None:
         """Append a message and evict entries outside the configured window."""
         if self.window:
-            self.entries.append(entry.copy())
+            self.entries.append(deepcopy(entry))
             self.entries = self.entries[-self.window :]
 
 

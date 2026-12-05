@@ -22,6 +22,10 @@ async def test_training_exports_and_task_safe_preferences(tmp_path: Path) -> Non
         rows = [json.loads(line) for line in (tmp_path / f"{name}.jsonl").read_text().splitlines()]
         assert len(rows) == count
         assert all(row["prompt"] for row in rows)
+        if name == "sft":
+            assert all(
+                any(message["role"] == "tool" for message in row["messages"]) for row in rows
+            )
         if name == "dpo":
             assert all(
                 row["metadata"]["chosen_reward"] > row["metadata"]["rejected_reward"]
